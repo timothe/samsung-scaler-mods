@@ -1,0 +1,128 @@
+ram:0020e676 c8e00000 ; b.ori r7,r0,0x0000
+ram:0020e6ae c8e00000 ; b.ori r7,r0,0x0000
+ram:0020e713 c8e00000 ; b.ori r7,r0,0x0000
+ram:0020e790 c8e00000 ; b.ori r7,r0,0x0000
+ram:0026f0fc e424da88 ; b.jal 0x395e40
+ram:00395e40 9c34 ; b.addi r1,r1,-0xC
+ram:00395e42 0d2104 ; b.sw 0x4(r1),r9
+ram:00395e45 e7cfcd88 ; b.jal 0x214509
+ram:00395e49 e4000134 ; b.jal 0x395ee3
+ram:00395e4d 18a108 ; b.sb 0x8(r1),r5
+ram:00395e50 8865 ; b.mov r3,r5
+ram:00395e52 e7db0e08 ; b.jal 0x26E556
+ram:00395e56 d06000ee ; b.bnei r3,0x0,0x395e73
+ram:00395e5a c0e00901 ; b.movhi r7,0x48
+ram:00395e5e f0679000 ; b.lbz r3,-0x7000(r7)
+ram:00395e62 d0600102 ; b.beqi r3,0x0,0x395e82
+ram:00395e66 5080ff ; b.ori r4,r0,0xFF
+ram:00395e69 8c64 ; b.add r3,r3,r4
+ram:00395e6b f8679000 ; b.sb -0x7000(r7),r3
+ram:00395e6f e40000db ; b.j 0x395edc
+ram:00395e73 c0e00901 ; b.movhi r7,0x48
+ram:00395e77 50601e ; b.ori r3,r0,0x1E
+ram:00395e7a f8679000 ; b.sb -0x7000(r7),r3
+ram:00395e7e e40000bd ; b.j 0x395edc
+ram:00395e82 50601e ; b.ori r3,r0,0x1E
+ram:00395e85 f8679000 ; b.sb -0x7000(r7),r3
+ram:00395e89 10a108 ; b.lbz r5,0x8(r1)
+ram:00395e8c d0a000d2 ; b.beqi r5,0x0,0x395ea6
+ram:00395e90 9860 ; b.movi r3,0x0
+ram:00395e92 e7db0d88 ; b.jal 0x26E556
+ram:00395e96 d0600082 ; b.beqi r3,0x0,0x395ea6
+ram:00395e9a 9860 ; b.movi r3,0x0
+ram:00395e9c 9880 ; b.movi r4,0x0
+ram:00395e9e e7daf02a ; b.jal 0x26D6B3
+ram:00395ea2 e4000075 ; b.j 0x395edc
+ram:00395ea6 10a108 ; b.lbz r5,0x8(r1)
+ram:00395ea9 d0a100d2 ; b.beqi r5,0x1,0x395ec3
+ram:00395ead 9861 ; b.movi r3,0x1
+ram:00395eaf e7db0d4e ; b.jal 0x26E556
+ram:00395eb3 d0600082 ; b.beqi r3,0x0,0x395ec3
+ram:00395eb7 9860 ; b.movi r3,0x0
+ram:00395eb9 9881 ; b.movi r4,0x1
+ram:00395ebb e7daeff0 ; b.jal 0x26D6B3
+ram:00395ebf e400003b ; b.j 0x395edc
+ram:00395ec3 10a108 ; b.lbz r5,0x8(r1)
+ram:00395ec6 d0a200b2 ; b.beqi r5,0x2,0x395edc
+ram:00395eca 9862 ; b.movi r3,0x2
+ram:00395ecc e7db0d14 ; b.jal 0x26E556
+ram:00395ed0 d0600062 ; b.beqi r3,0x0,0x395edc
+ram:00395ed4 9860 ; b.movi r3,0x0
+ram:00395ed6 9882 ; b.movi r4,0x2
+ram:00395ed8 e7daefb6 ; b.jal 0x26D6B3
+ram:00395edc 0d2106 ; b.lwz r9,0x4(r1)
+ram:00395edf 9c2c ; b.addi r1,r1,0xC
+ram:00395ee1 8529 ; b.jr r9
+ram:00395ee3 c0c007a1 ; b.movhi r6,0x3D
+ram:00395ee7 ecc6ec66 ; b.lwz r6,-0x139C(r6)
+ram:00395eeb f0a600e5 ; b.lbz r5,0xE5(r6)
+ram:00395eef 8529 ; b.jr r9
+---- labels
+  do_switch = 0x395e82
+  getport = 0x395ee3
+  poll = 0x395e40
+  poll_done = 0x395edc
+  signal_ok = 0x395e73
+  try1 = 0x395ea6
+  try2 = 0x395ec3
+---- disassembly check
+0020e676  b.ori r7,r0,0x0                          
+0020e6ae  b.ori r7,r0,0x0                          
+0020e713  b.ori r7,r0,0x0                          
+0020e790  b.ori r7,r0,0x0                          
+0026f0fc  b.jal 0x00395e40                         
+00395e40  b.addi r1,r1,-0xc                        
+00395e42  b.sw 0x4(r1),r9                          
+00395e45  b.jal 0x00214509                         
+00395e49  b.jal 0x00395ee3                         
+00395e4d  b.sb 0x8(r1),r5                          
+00395e50  b.mov r3,r5                              
+00395e52  b.jal 0x0026e556                         
+00395e56  b.bnei r3,0x0,0x00395e73                 
+00395e5a  b.movhi r7,0x48                          
+00395e5e  b.lbz r3,-0x7000(r7)                     
+00395e62  b.beqi r3,0x0,0x00395e82                 
+00395e66  b.ori r4,r0,0xff                         
+00395e69  b.add r3,r3,r4                           
+00395e6b  b.sb -0x7000(r7),r3                      
+00395e6f  b.j 0x00395edc                           
+00395e73  b.movhi r7,0x48                          
+00395e77  b.ori r3,r0,0x1e                         
+00395e7a  b.sb -0x7000(r7),r3                      
+00395e7e  b.j 0x00395edc                           
+00395e82  b.ori r3,r0,0x1e                         
+00395e85  b.sb -0x7000(r7),r3                      
+00395e89  b.lbz r5,0x8(r1)                         
+00395e8c  b.beqi r5,0x0,0x00395ea6                 
+00395e90  b.movi r3,0x0                            
+00395e92  b.jal 0x0026e556                         
+00395e96  b.beqi r3,0x0,0x00395ea6                 
+00395e9a  b.movi r3,0x0                            
+00395e9c  b.movi r4,0x0                            
+00395e9e  b.jal 0x0026d6b3                         
+00395ea2  b.j 0x00395edc                           
+00395ea6  b.lbz r5,0x8(r1)                         
+00395ea9  b.beqi r5,0x1,0x00395ec3                 
+00395ead  b.movi r3,0x1                            
+00395eaf  b.jal 0x0026e556                         
+00395eb3  b.beqi r3,0x0,0x00395ec3                 
+00395eb7  b.movi r3,0x0                            
+00395eb9  b.movi r4,0x1                            
+00395ebb  b.jal 0x0026d6b3                         
+00395ebf  b.j 0x00395edc                           
+00395ec3  b.lbz r5,0x8(r1)                         
+00395ec6  b.beqi r5,0x2,0x00395edc                 
+00395eca  b.movi r3,0x2                            
+00395ecc  b.jal 0x0026e556                         
+00395ed0  b.beqi r3,0x0,0x00395edc                 
+00395ed4  b.movi r3,0x0                            
+00395ed6  b.movi r4,0x2                            
+00395ed8  b.jal 0x0026d6b3                         
+00395edc  b.lwz r9,0x4(r1)                         
+00395edf  b.addi r1,r1,0xc                         
+00395ee1  b.jr r9                                  
+00395ee3  b.movhi r6,0x3d                          
+00395ee7  b.lwz r6,-0x139c(r6)                     
+00395eeb  b.lbz r5,0xe5(r6)                        
+00395eef  b.jr r9                                  
+---- encoding notes

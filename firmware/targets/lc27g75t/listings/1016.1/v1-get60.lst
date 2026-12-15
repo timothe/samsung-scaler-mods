@@ -1,0 +1,64 @@
+ram:003876bc c45d3900 ; .le32 @get60
+ram:00395dc4 c14008a1 ; b.movhi r10,0x45
+ram:00395dc8 e86a66fb ; b.lhz r3,0x66fa(r10)
+ram:00395dcc 9881 ; b.movi r4,0x1
+ram:00395dce e7e2d196 ; b.jal 0x2ac699
+ram:00395dd2 e86a66fb ; b.lhz r3,0x66fa(r10)
+ram:00395dd6 e7e2ce7e ; b.jal 0x2ac515
+ram:00395dda c86001a3 ; b.ori r3,r0,0x1a3
+ram:00395dde 9880 ; b.movi r4,0x0
+ram:00395de0 e7e2d47c ; b.jal 0x2ac81e
+ram:00395de4 c0c007a1 ; b.movhi r6,0x3d
+ram:00395de8 ecc6ec66 ; b.lwz r6,-0x139c(r6)
+ram:00395dec f0e600e4 ; b.lbz r7,0xe4(r6)
+ram:00395df0 8cc7 ; b.add r6,r6,r7
+ram:00395df2 f0a600e5 ; b.lbz r5,0xe5(r6)
+ram:00395df6 508009 ; b.ori r4,r0,0x9
+ram:00395df9 d0a00072 ; b.beqi r5,0x0,0x395e07
+ram:00395dfd 508006 ; b.ori r4,r0,0x6
+ram:00395e00 d0a1003a ; b.beqi r5,0x1,0x395e07
+ram:00395e04 50800a ; b.ori r4,r0,0xa
+ram:00395e07 e86a66fb ; b.lhz r3,0x66fa(r10)
+ram:00395e0b c8a002b9 ; b.ori r5,r0,0x2b9
+ram:00395e0f e7dfdba2 ; b.jal 0x294be0
+ram:00395e13 c860ffff ; b.ori r3,r0,0xffff
+ram:00395e17 e7dfd4ea ; b.jal 0x29488c
+ram:00395e1b 9860 ; b.movi r3,0x0
+ram:00395e1d e7e2c968 ; b.jal 0x2ac2d1
+ram:00395e21 50601d ; b.ori r3,r0,0x1d
+ram:00395e24 e7e015d4 ; b.jal 0x29690e
+ram:00395e28 e7e0533f ; b.j 0x2987c7
+---- labels
+  get60 = 0x395dc4
+  set_val = 0x395e07
+---- disassembly check
+00395dc4  b.movhi r10,0x45                         
+00395dc8  b.lhz r3,0x66fa(r10)                     
+00395dcc  b.movi r4,0x1                            
+00395dce  b.jal 0x002ac699                         
+00395dd2  b.lhz r3,0x66fa(r10)                     
+00395dd6  b.jal 0x002ac515                         
+00395dda  b.ori r3,r0,0x1a3                        
+00395dde  b.movi r4,0x0                            
+00395de0  b.jal 0x002ac81e                         
+00395de4  b.movhi r6,0x3d                          
+00395de8  b.lwz r6,-0x139c(r6)                     
+00395dec  b.lbz r7,0xe4(r6)                        
+00395df0  b.add r6,r6,r7                           
+00395df2  b.lbz r5,0xe5(r6)                        
+00395df6  b.ori r4,r0,0x9                          
+00395df9  b.beqi r5,0x0,0x00395e07                 
+00395dfd  b.ori r4,r0,0x6                          
+00395e00  b.beqi r5,0x1,0x00395e07                 
+00395e04  b.ori r4,r0,0xa                          
+00395e07  b.lhz r3,0x66fa(r10)                     
+00395e0b  b.ori r5,r0,0x2b9                        
+00395e0f  b.jal 0x00294be0                         
+00395e13  b.ori r3,r0,0xffff                       
+00395e17  b.jal 0x0029488c                         
+00395e1b  b.movi r3,0x0                            
+00395e1d  b.jal 0x002ac2d1                         
+00395e21  b.ori r3,r0,0x1d                         
+00395e24  b.jal 0x0029690e                         
+00395e28  b.j 0x002987c7                           
+---- encoding notes

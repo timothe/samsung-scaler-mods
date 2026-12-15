@@ -1,0 +1,88 @@
+# Installed firmware M-TG700CCAA-1016.1 of the Samsung LC27G75T (Odyssey G7).
+# Addresses inferred from vendor firmware file. Guards hold SHA-256 of stock bytes, never the bytes.
+
+[identity]
+model = "LC27G75T"
+version = "1016.1"
+version_string = "M-TG700CCAA-1016.1"
+ap_sha256 = "fd8b45059431fa2c0042957b8c6a23a04aefc56c91257791d18b92603fb36f50"       # decompressed AP body (loads at load_base)
+prefix_sha256 = "13215a8b1b0545ee8a2a14956ab3640bb733a4d8e7297dca7a23709f35fcc473"   # 0x3800-byte uncompressed prefix
+flash_jedec = "EF4017"                                   # Winbond W25Q64, 8 MB
+
+[container]
+descriptor = 0x10000      # u32 LE x10: ap_flash_start, ram_start, ram_end, ap_flash_end, 0, hdr_crc32, 0, 0, filesize-4, self_offset
+prefix_len = 0x3800
+len_field = 0x114a        # inside the prefix: ram_end - ram_start = 0x135210
+tail_limit = 0x165390     # first non-zero byte after the stock AP region
+ram_base = 0x200000       # prefix loads here
+load_base = 0x203800      # decompressed AP body loads here
+flash_write_start = 0x10000
+flash_write_end = 0x35d000   # includes descriptor, AP region, and trailer CRC sector (filesize-4 at 0x35CC18)
+
+[cave]
+start = 0x395DC4          # zero-filled region in AP body (confirmed: 9060 bytes all zero through 0x398128)
+end = 0x398128
+
+[symbols]
+cfg_ptr = 0x3CEC64        # config struct pointer (confirmed: movhi r28,0x3d + lwz r6,-0x139c(r28))
+
+# Main loop and auto-switch (confirmed: Fable RE agent + disassembler verification)
+main_loop_hook = 0x26F0FC     # jal 0x214509 (DDC service) in main loop
+ddc_service = 0x214509        # original DDC service call target
+signal_present = 0x24D9D3     # signal_present(port) -> r3 bool (confirmed: callers use bnei r3)
+switch_port = 0x26D6B3        # switch_port(window, port) — full port switch with commit
+auto_scan_gate = 0x20414F     # when non-zero, stock auto-scan disabled
+
+# Grey flicker / brightness curve selector (confirmed: 4 reads of FreeSync flag at 0x4DBE79)
+freesync_flag = 0x4DBE79      # runtime flag: FreeSync active + setting enabled
+brightness_curve_sel = 0x20E6E2  # selector function: picks wider PWM tables when freesync_flag set
+adaptive_sync_setting = 0x204134 # OSD Adaptive-Sync: 0/1/2
+
+[[guards]]
+name = "main_loop_ddc"
+at = 0x26F0FC
+len = 4
+expect_sha256 = "ff6a5ca1b9a33836c55c851fb6dfd74a50d2b2b98c54a77eeb1d542e718a6096"
+note = "main loop DDC service call: jal 0x214509 (stock bytes e7f4a81a)"
+
+[[guards]]
+name = "flicker_curve_1"
+at = 0x20E676
+len = 4
+expect_sha256 = "cb191f25552c3ffbec106769eb89a4e35fbcbe37e5340dec1f4a46b661d5f315"
+note = "brightness curve FreeSync flag read 1/4 (stock: b.lbz r7,0xBE79(r7))"
+
+[[guards]]
+name = "flicker_curve_2"
+at = 0x20E6AE
+len = 4
+expect_sha256 = "cb191f25552c3ffbec106769eb89a4e35fbcbe37e5340dec1f4a46b661d5f315"
+note = "brightness curve FreeSync flag read 2/4"
+
+[[guards]]
+name = "flicker_curve_3"
+at = 0x20E713
+len = 4
+expect_sha256 = "cb191f25552c3ffbec106769eb89a4e35fbcbe37e5340dec1f4a46b661d5f315"
+note = "brightness curve FreeSync flag read 3/4"
+
+[[guards]]
+name = "flicker_curve_4"
+at = 0x20E790
+len = 4
+expect_sha256 = "cb191f25552c3ffbec106769eb89a4e35fbcbe37e5340dec1f4a46b661d5f315"
+note = "brightness curve FreeSync flag read 4/4"
+
+[[guards]]
+name = "poll_cave"
+at = 0x395E40
+len = 256
+expect_zero = true
+note = "zero-filled region for auto-switch poll + getport subroutine"
+
+[[guards]]
+name = "counter_byte"
+at = 0x479000
+len = 1
+expect_zero = true
+note = "debounce counter in writable RAM (outside MIU-protected 0x20C000..0x3A4000)"
