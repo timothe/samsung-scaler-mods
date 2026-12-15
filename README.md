@@ -1,30 +1,36 @@
-# monitor-firmware
+# samsung-scaler-mods
 
-Custom firmware patches and tooling that make a Samsung monitor tell the truth about itself over DDC/CI:
-which input is really on screen, whether an input switch worked, and a timestamped log of everything that changes
-inside it. Plus a cross-OS client with a local HTTP API and a web UI.
+Custom firmware patches for Samsung monitors with MStar MST9U scalers (AEON R2 CPU). Fixes real
+annoyances — grey flicker under FreeSync, missing auto-input switching — and adds DDC/CI
+reporting of real monitor state. Includes build tooling, a cross-OS client with HTTP API, and
+Ghidra scripts for the AEON R2 architecture.
 
 > **Warning.** Flashing modified firmware can permanently disable your monitor and voids the warranty. Recovery
-> may require opening it and an external SPI programmer. Tested on exactly one unit. Read [docs/safety.md](docs/safety.md).
+> may require opening it and an external SPI programmer. Read [docs/safety.md](docs/safety.md).
 >
-> Not affiliated with or endorsed by Samsung or MStar. No vendor firmware is included: you build from a dump of your
-> own monitor.
+> Not affiliated with or endorsed by Samsung or MStar/MediaTek. No vendor firmware is included: you download
+> the official file from Samsung Support and the tools patch it locally.
 
-## Status
+## Supported monitors
 
-| Monitor | Firmware | Patch | State |
-|---|---|---|---|
-| Samsung LC34G55T (MStar MST9U) | 1006.0 | v3.1, protocol 2 | Flashed and verified on hardware |
-| Samsung LC34G55T | 1012.1 | none | Addresses differ; not ported |
-| Samsung Odyssey G5 ("FALCON") | stock | none | Planned; needs a direct HDMI link for ISP |
+| Monitor | Firmware | Patches | Flash method | State |
+|---|---|---|---|---|
+| **[LC27G75T](docs/targets/lc27g75t/overview.md)** (Odyssey G7, 27") | 1016.1 | Grey flicker fix, auto-input switch | USB (OSD menu) | Built, needs hardware test |
+| [LC34G55T](docs/targets/lc34g55t/overview.md) (Odyssey G5, 34") | 1006.0 | DDC/CI event ring, VCP 0x60 fix | ISP (AMD GPU) | Flashed and verified |
+| LC34G55T | 1012.1 | — | — | Addresses differ; not ported |
 
-| Client backend | State |
-|---|---|
-| Windows (dxva2, any GPU) | Tested |
-| Linux (i2c-dev, display buses with EDID only) | Written, untested |
-| macOS Apple Silicon (IOAVService) | Written, untested |
+## What the patches fix
 
-## What the patch adds
+### LC27G75T — Grey flicker + auto-input switch
+
+- **Grey flicker under FreeSync:** Forces non-VRR brightness curves, eliminating the wider PWM swings that cause
+  visible flicker on grey tones. VRR refresh rate itself is unaffected.
+- **Auto-input switching:** Polls sync/lock status on all 3 ports (2× DP, 1× HDMI). When the current input loses
+  signal (PC sleeps or is turned off), the monitor switches to another active input after a short debounce.
+
+**[Getting started →](docs/guides/lc27g75t.md)** — download, build, flash via USB, all in 10 minutes.
+
+### LC34G55T — DDC/CI event reporting
 
 - `Get VCP 0x60` reports the input actually on screen (stock answered with the port you asked from).
 - A 64-entry event ring with a 10 ms clock: boot, input changes (DDC, buttons or auto), signal, sync, power,
@@ -32,24 +38,35 @@ inside it. Plus a cross-OS client with a local HTTP API and a web UI.
 - Memory read, settings write and menu-item apply, all over standard Get/Set VCP (codes `0xEA..0xF6`), so stock
   OS APIs work. Spec: [docs/protocol/vcp-interface.md](docs/protocol/vcp-interface.md).
 
-## Quick start (client)
+## Quick start
+
+### LC27G75T (USB flash)
+
+```bash
+uv sync
+uv run mfw build <samsung-firmware.bin> \
+    --listing firmware/targets/lc27g75t/listings/1016.1/v3-full.lst \
+    --out patched.bin
+```
+
+Copy `patched.bin` to a FAT32 USB drive (rename to match the original filename), then
+**Menu → Support → Software Update** on the monitor. Full guide: [docs/guides/lc27g75t.md](docs/guides/lc27g75t.md).
+
+### LC34G55T (ISP flash)
+
+[Dump](docs/guides/dump.md) twice and compare hashes, [build](docs/guides/build.md) with `mfw`,
+[flash](docs/guides/flash.md) over ISP, and keep the [recovery](docs/guides/recover.md) steps at hand.
+
+### Client (LC34G55T only)
 
 ```bash
 uv sync
 uv run monitor-events status                 # live state from the patched monitor
 uv run monitor-events switch dp              # switch and wait for the firmware's verdict
-uv run monitor-events watch --exec ./on-event.sh
 uv run monitor-events serve                  # API + UI on http://127.0.0.1:8765/
-uv run monitor-events --simulate serve       # same, against a built-in fake monitor
 ```
 
 API: [docs/protocol/http-api.md](docs/protocol/http-api.md). On Windows: `client/start-monitor-ui.cmd`.
-
-## Building and flashing
-
-[Dump](docs/guides/dump.md) twice and compare hashes, [build](docs/guides/build.md) with `mfw` (refuses unknown
-firmware and any patch site whose stock bytes do not match), [flash](docs/guides/flash.md), and keep the
-[recovery](docs/guides/recover.md) steps at hand. Contributors: [assemble](docs/guides/assemble.md).
 
 ## Layout
 
@@ -65,7 +82,7 @@ firmware and any patch site whose stock bytes do not match), [flash](docs/guides
 ## Documentation
 
 [docs/index.md](docs/index.md) · [ADRs](docs/adr/README.md) · [roadmap](docs/roadmap.md) ·
-[LC34G55T](docs/targets/lc34g55t/overview.md)
+[LC27G75T](docs/targets/lc27g75t/overview.md) · [LC34G55T](docs/targets/lc34g55t/overview.md)
 
 ## License
 

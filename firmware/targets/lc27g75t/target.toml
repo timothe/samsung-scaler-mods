@@ -7,9 +7,10 @@ flash = "Winbond W25Q64 (JEDEC EF 40 17)"
 isp_i2c_address = 0x49      # 8-bit 0x92/0x93
 ddc_ci_address = 0x37
 
-[ports]                      # main-window port index -> name and Samsung VCP 0x60 value
-0 = { name = "DisplayPort", vcp60 = 0x09 }
-1 = { name = "HDMI", vcp60 = 0x06 }
+[ports]                      # main-window port index -> name, hw id, type
+0 = { name = "DisplayPort 1", hw_id = 6, type = "DP" }
+1 = { name = "DisplayPort 2", hw_id = 5, type = "DP" }
+2 = { name = "HDMI",          hw_id = 2, type = "HDMI" }
 
 [firmware]
 installed = ["1016.1"]       # versions with a verified version file
