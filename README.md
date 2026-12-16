@@ -29,6 +29,7 @@ Ghidra scripts for the AEON R2 architecture.
   signal (PC sleeps or is turned off), the monitor switches to another active input after a short debounce.
 
 **[Getting started →](docs/guides/lc27g75t.md)** — download, build, flash via USB, all in 10 minutes.
+**[Grey flicker test →](docs/targets/lc27g75t/grey-flicker-test.html)** — verify the fix is working on your unit.
 
 ### LC34G55T — DDC/CI event reporting
 
