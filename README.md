@@ -15,7 +15,7 @@ Ghidra scripts for the AEON R2 architecture.
 
 | Monitor | Firmware | Patches | Flash method | State |
 |---|---|---|---|---|
-| **[LC27G75T](docs/targets/lc27g75t/overview.md)** (Odyssey G7, 27") | 1016.1 | Grey flicker fix, auto-input switch | USB (OSD menu) | Built, needs hardware test |
+| **[LC27G75T](docs/targets/lc27g75t/overview.md)** (Odyssey G7, 27") | 1016.1 | Grey flicker fix, auto-input switch, standby wake | USB (OSD menu) | Tested on 1 unit |
 | [LC34G55T](docs/targets/lc34g55t/overview.md) (Odyssey G5, 34") | 1006.0 | DDC/CI event ring, VCP 0x60 fix | ISP (AMD GPU) | Flashed and verified |
 | LC34G55T | 1012.1 | — | — | Addresses differ; not ported |
 
@@ -45,11 +45,11 @@ Ghidra scripts for the AEON R2 architecture.
 ```bash
 uv sync
 uv run mfw build <samsung-firmware.bin> \
-    --listing firmware/targets/lc27g75t/listings/1016.1/v3-full.lst \
+    --listing firmware/targets/lc27g75t/listings/1016.1/v4-full.lst \
     --out patched.bin
 ```
 
-Copy `patched.bin` to a FAT32 USB drive (rename to match the original filename), then
+Copy `patched.bin` to a FAT32 USB drive (rename to a version above 1016.1, e.g. `M-TG700CCAA-1017.1[9222].bin`), then
 **Menu → Support → Software Update** on the monitor. Full guide: [docs/guides/lc27g75t.md](docs/guides/lc27g75t.md).
 
 ### LC34G55T (ISP flash)
