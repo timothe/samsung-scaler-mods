@@ -49,7 +49,7 @@ Ghidra scripts for the AEON R2 architecture.
 ```bash
 uv sync
 uv run mfw build <samsung-firmware.bin> \
-    --listing firmware/targets/lc27g75t/listings/1016.1/v5-full.lst \
+    --listing firmware/targets/lc27g75t/listings/1016.1/v6-full.lst \
     --out patched.bin
 ```
 

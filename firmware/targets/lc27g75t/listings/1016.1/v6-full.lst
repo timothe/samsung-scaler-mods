@@ -1,0 +1,29 @@
+ram:0020e676 c8e00000 ; grey flicker: b.ori r7,r0,0x0
+ram:0020e6ae c8e00000 ; grey flicker: b.ori r7,r0,0x0
+ram:0020e713 c8e00000 ; grey flicker: b.ori r7,r0,0x0
+ram:0020e790 c8e00000 ; grey flicker: b.ori r7,r0,0x0
+ram:0024c280 2938ea ; PM wake hook (partial, see 0x24C27F)
+ram:0026d8c3 80 ; dither off: b.movi r4,0x0 (was 0x5)
+ram:0026f0fc e424da88 ; auto-switch: b.jal poll
+ram:00395e40 9c340d2104e7cfcd88e4 ; code cave (auto-switch + PM wake + getport)
+ram:00395e4b 019618a1088865e7db0e08d060 ; code cave (auto-switch + PM wake + getport)
+ram:00395e59 eec0e00901f06790 ; code cave (auto-switch + PM wake + getport)
+ram:00395e62 d06001025080ff8c64f86790 ; code cave (auto-switch + PM wake + getport)
+ram:00395e6f e4 ; code cave (auto-switch + PM wake + getport)
+ram:00395e72 dbc0e0090150605af86790 ; code cave (auto-switch + PM wake + getport)
+ram:00395e7e e4 ; code cave (auto-switch + PM wake + getport)
+ram:00395e81 bd50605af86790 ; code cave (auto-switch + PM wake + getport)
+ram:00395e89 10a108d0a0 ; code cave (auto-switch + PM wake + getport)
+ram:00395e8f d29860e7db0d88d060 ; code cave (auto-switch + PM wake + getport)
+ram:00395e99 8298609880e7daf02ae4 ; code cave (auto-switch + PM wake + getport)
+ram:00395ea5 7510a108d0a1 ; code cave (auto-switch + PM wake + getport)
+ram:00395eac d29861e7db0d4ed060 ; code cave (auto-switch + PM wake + getport)
+ram:00395eb6 8298609881e7daeff0e4 ; code cave (auto-switch + PM wake + getport)
+ram:00395ec2 3b10a108d0a2 ; code cave (auto-switch + PM wake + getport)
+ram:00395ec9 b29862e7db0d14d060 ; code cave (auto-switch + PM wake + getport)
+ram:00395ed3 6298609882e7daefb60d21069c2c8529 ; code cave (auto-switch + PM wake + getport)
+ram:00395ef4 c0e00a01fce75f4010c7 ; code cave (auto-switch + PM wake + getport)
+ram:00395eff d0c1 ; code cave (auto-switch + PM wake + getport)
+ram:00395f02 8ec8c0 ; code cave (auto-switch + PM wake + getport)
+ram:00395f06 0718c70250c0f818c704e7df62cdc0c007a1ecc6ec66f0a6 ; code cave (auto-switch + PM wake + getport)
+ram:00395f1f e58529 ; code cave (auto-switch + PM wake + getport)

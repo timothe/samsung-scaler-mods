@@ -7,7 +7,7 @@
 #      grey-tone flicker on VA panels under VRR.
 #   2. Auto-input switch: hooks the main loop to poll sync/lock status on all
 #      3 ports (2x DP, 1x HDMI) via stock 0x26E556 (cable-detect + link-lock).
-#      Uses a down-counter debounce (30 iterations) before switching.
+#      Uses a down-counter debounce (90 iterations, ~1.5 s) before switching.
 #
 # Port mapping (from port struct at 0x3CDEF4):
 #   port 0 = DP1 (hw id 6), port 1 = DP2 (hw id 5), port 2 = HDMI (hw id 2).
@@ -68,9 +68,9 @@ b.sb -0x7000(r7),r3             # store (sb writes low byte only)
 b.j @poll_done
 
 signal_ok:
-# signal present: arm/re-arm debounce counter to threshold (30)
+# signal present: arm/re-arm debounce counter to threshold (90 ≈ 1.5 s)
 b.movhi r7,0x48
-b.ori r3,r0,0x1E                # r3 = 30
+b.ori r3,r0,0x5A                # r3 = 90
 b.sb -0x7000(r7),r3             # counter = 30
 b.j @poll_done
 
@@ -78,8 +78,8 @@ do_switch:
 # counter reached 0: scan all ports for signal.
 # r7 = 0x480000 (from movhi, no call between)
 # re-arm counter immediately (even if no port found)
-b.ori r3,r0,0x1E
-b.sb -0x7000(r7),r3             # counter = 30 (re-arm)
+b.ori r3,r0,0x5A
+b.sb -0x7000(r7),r3             # counter = 90 (re-arm)
 
 # --- try port 0 ---
 b.lbz r5,0x8(r1)                # reload current port
