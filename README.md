@@ -88,6 +88,22 @@ API: [docs/protocol/http-api.md](docs/protocol/http-api.md). On Windows: `client
 [docs/index.md](docs/index.md) · [ADRs](docs/adr/README.md) · [roadmap](docs/roadmap.md) ·
 [LC27G75T](docs/targets/lc27g75t/overview.md) · [LC34G55T](docs/targets/lc34g55t/overview.md)
 
+## Contributing
+
+This has been tested on exactly one monitor by one person. If you have an LC27G75T (or a related G7 model with
+the same MST9U4 scaler), testing and reports are very welcome:
+
+- **Dither-off patch:** The vertical banding that this patch fixes is hard to reproduce with static test patterns.
+  It appears on dark grey areas when bright content is elsewhere on screen (YouTube ambient mode is a reliable
+  trigger on stock firmware). If you can reproduce it consistently, or build a better test for it, please open
+  an issue.
+- **Different GPU/cable combinations:** Auto-input switching and standby wake behaviour depend on how the GPU
+  manages the display link during sleep. Reports from different setups (AMD, Intel, different DP/HDMI cables)
+  help map what works.
+- **10-bit colour depth:** The dither-off patch has no visible effect at 8-bit input, but could cause slight
+  gradient banding at 10-bit. If you run 10-bit output (e.g. Nvidia with DP), testing for banding on smooth
+  gradients would be valuable.
+
 ## License
 
 Code: [MIT](LICENSE). Documentation: CC BY 4.0. The licenses cover this repository's own content only and grant
