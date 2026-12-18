@@ -15,18 +15,21 @@ Ghidra scripts for the AEON R2 architecture.
 
 | Monitor | Firmware | Patches | Flash method | State |
 |---|---|---|---|---|
-| **[LC27G75T](docs/targets/lc27g75t/overview.md)** (Odyssey G7, 27") | 1016.1 | Grey flicker fix, auto-input switch, standby wake | USB (OSD menu) | Tested on 1 unit |
+| **[LC27G75T](docs/targets/lc27g75t/overview.md)** (Odyssey G7, 27") | 1016.1 | Grey flicker fix, auto-input switch, standby wake, dither-off | USB (OSD menu) | Tested on 1 unit |
 | [LC34G55T](docs/targets/lc34g55t/overview.md) (Odyssey G5, 34") | 1006.0 | DDC/CI event ring, VCP 0x60 fix | ISP (AMD GPU) | Flashed and verified |
 | LC34G55T | 1012.1 | — | — | Addresses differ; not ported |
 
 ## What the patches fix
 
-### LC27G75T — Grey flicker + auto-input switch
+### LC27G75T — Grey flicker + auto-input switch + dither-off
 
 - **Grey flicker under FreeSync:** Forces non-VRR brightness curves, eliminating the wider PWM swings that cause
   visible flicker on grey tones. VRR refresh rate itself is unaffected.
 - **Auto-input switching:** Polls sync/lock status on all 3 ports (2× DP, 1× HDMI). When the current input loses
   signal (PC sleeps or is turned off), the monitor switches to another active input after a short debounce.
+- **Dither-off:** Disables the scaler's output dither, which eliminates fine vertical banding (1–2 px pitch stripes)
+  visible on dark grey areas when bright content is nearby (e.g. YouTube ambient mode, app overlays). No visible
+  trade-off at 8-bit input; at 10-bit, smooth gradients may show slight banding.
 
 **[Getting started →](docs/guides/lc27g75t.md)** — download, build, flash via USB, all in 10 minutes.
 **[Grey flicker test →](docs/targets/lc27g75t/grey-flicker-test.html)** — verify the fix is working on your unit.
@@ -46,7 +49,7 @@ Ghidra scripts for the AEON R2 architecture.
 ```bash
 uv sync
 uv run mfw build <samsung-firmware.bin> \
-    --listing firmware/targets/lc27g75t/listings/1016.1/v4-full.lst \
+    --listing firmware/targets/lc27g75t/listings/1016.1/v5-full.lst \
     --out patched.bin
 ```
 

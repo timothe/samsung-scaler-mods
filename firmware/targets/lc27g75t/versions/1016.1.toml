@@ -38,6 +38,17 @@ freesync_flag = 0x4DBE79      # runtime flag: FreeSync active + setting enabled
 brightness_curve_sel = 0x20E6E2  # selector function: picks wider PWM tables when freesync_flag set
 adaptive_sync_setting = 0x204134 # OSD Adaptive-Sync: 0/1/2
 
+# PM standby wake (confirmed: v4 live test)
+pm_config_buf = 0x505F40         # PM config buffer (20 bytes)
+pm_config_final = 0x24C27F       # PM config finaliser call site
+pm_handoff = 0x215BDE            # PM handoff routine
+pm_mode_flag = 0x4D7CD8          # PM mode flag byte
+
+# Dither control (confirmed: Fable RE agent analysis)
+dither_mode_setup = 0x26D7E5     # per-window mode setup function
+dither_write_site = 0x26D8C2     # SC24_7E dither control write (val + mask)
+dither_reg_accessor = 0x24C7E0   # write_byte_masked(reg, val, mask)
+
 [[guards]]
 name = "main_loop_ddc"
 at = 0x26F0FC
@@ -79,6 +90,27 @@ at = 0x395E40
 len = 256
 expect_zero = true
 note = "zero-filled region for auto-switch poll + getport subroutine"
+
+[[guards]]
+name = "pm_wake_hook"
+at = 0x24C27F
+len = 4
+expect_sha256 = "6d217d04e30fe3c0da89023fbe020ae06b9835fb32394f9acbb3dc45d7393208"
+note = "PM config finaliser call: jal 0x291076 (stock bytes e4089bee)"
+
+[[guards]]
+name = "dither_control"
+at = 0x26D8C3
+len = 1
+expect_sha256 = "c00e7f889cfc9216ec818bf2e1682fc6af0d89939c91776669478caf27c9727c"
+note = "dither mode byte: 0x85 = b.movi r4,0x5 (enable + reduced-depth)"
+
+[[guards]]
+name = "pm_wake_cave"
+at = 0x395EF4
+len = 48
+expect_zero = true
+note = "zero-filled region for PM wake-all-ports subroutine"
 
 [[guards]]
 name = "counter_byte"

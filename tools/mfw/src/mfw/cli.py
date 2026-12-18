@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from . import container, listing, patch
-from .versions import Version, all_versions, identify
+from .versions import Version, all_versions, identify  # noqa: F811 — all_versions used in _identify
 
 
 def _layout(v: Version) -> container.Layout:
@@ -21,17 +21,24 @@ def _layout(v: Version) -> container.Layout:
 
 
 def _identify(img: bytes) -> Version:
-    try:
-        _, body = container.unpack(img, container.Layout())
-    except (container.ContainerError, Exception) as e:  # not an MST9U flash image at all
-        raise SystemExit(f"not a recognised MST9U flash image: {e}") from None
-    v = identify(container.sha256(body))
-    if v is None:
+    layouts = [container.Layout()]
+    for v in all_versions():
+        lay = _layout(v)
+        if lay.descriptor != layouts[0].descriptor:
+            layouts.append(lay)
+    for lay in layouts:
+        try:
+            _, body = container.unpack(img, lay)
+        except (container.ContainerError, Exception):
+            continue
+        v = identify(container.sha256(body))
+        if v is not None:
+            return v
         raise SystemExit(
             f"unknown firmware (AP sha256 {container.sha256(body)}): no version file matches; "
             "see docs/guides/port-firmware-version.md"
         )
-    return v
+    raise SystemExit("not a recognised MST9U flash image (tried all known descriptor offsets)")
 
 
 def _version_for_listing(path: Path) -> Version:

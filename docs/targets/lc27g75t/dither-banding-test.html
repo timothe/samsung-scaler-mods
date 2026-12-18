@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dither &amp; Banding Test</title>
+<style>
+:root {
+  --bg: #1a1a1a;
+  --fg: #e0e0e0;
+  --muted: #888;
+  --accent: #5b9bd5;
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+  padding: 24px 24px 48px;
+}
+h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; }
+.subtitle { color: var(--muted); font-size: 0.875rem; margin-bottom: 32px; max-width: 70ch; }
+.section-title {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); margin: 32px 0 12px;
+}
+.section-note {
+  font-size: 0.8125rem; color: var(--muted); margin-bottom: 16px; max-width: 70ch;
+}
+.controls {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center;
+}
+.controls label {
+  font-size: 0.8125rem; display: flex; align-items: center; gap: 6px; color: var(--muted);
+}
+.controls input[type="range"] { width: 140px; }
+.controls select, .controls input[type="number"] {
+  background: #242424; color: var(--fg); border: 1px solid #333;
+  border-radius: 3px; padding: 2px 6px; font-family: var(--font-mono); font-size: 0.8125rem;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+  background: var(--accent); color: #fff; border: none; border-radius: 4px;
+  font-family: var(--font-body); font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn.sm { padding: 4px 10px; font-size: 0.8125rem; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.test-area {
+  width: 100%; height: 200px; border-radius: 4px; position: relative;
+  display: flex; align-items: flex-end; justify-content: center; padding: 8px;
+}
+.test-area span {
+  background: rgba(0,0,0,0.6); color: #fff; padding: 2px 8px; border-radius: 2px;
+  font-family: var(--font-mono); font-size: 0.75rem;
+}
+
+.stripe-area {
+  width: 100%; height: 200px; border-radius: 4px; image-rendering: pixelated;
+}
+
+.fs-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: none; cursor: none;
+}
+.fs-overlay.active { display: flex; align-items: center; justify-content: center; }
+.fs-overlay .exit-hint {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(0,0,0,0.7); color: #fff; padding: 4px 10px;
+  border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono);
+  opacity: 1; transition: opacity 2s ease 3s; pointer-events: none;
+}
+.fs-overlay.settled .exit-hint { opacity: 0; }
+.fs-overlay .info {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.7); color: #fff; padding: 4px 12px;
+  border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono);
+  opacity: 1; transition: opacity 2s ease 5s; pointer-events: none;
+}
+.fs-overlay.settled .info { opacity: 0; }
+</style>
+</head>
+<body>
+
+<h1>Dither &amp; Banding Test</h1>
+<p class="subtitle">Diagnostic page for vertical banding caused by scaler dithering or panel FRC. Each test targets a specific artifact. Run fullscreen for best results. Move the mouse to show controls again.</p>
+
+<!-- Test 1: Uniform grey with fine control -->
+<div class="section-title">1 &mdash; Uniform Grey (fine control)</div>
+<p class="section-note">Fill the screen with a single grey value. Dither stripes are most visible at mid-greys (100–180). Use arrow keys in fullscreen to step by 1. The stripes should appear as fine vertical lines on a perfectly uniform background.</p>
+<div class="test-area" id="t1area"><span id="t1val">128</span></div>
+<div class="controls">
+  <label>Grey: <input type="range" id="t1range" min="0" max="255" value="128"></label>
+  <span class="mono" id="t1num">128</span>
+  <button class="btn" onclick="goFS('uniform')">Fullscreen</button>
+</div>
+
+<!-- Test 2: Adjacent values split screen -->
+<div class="section-title">2 &mdash; Adjacent Values (split screen)</div>
+<p class="section-note">Left half shows grey N, right half shows N+1. If the vertical stripes differ between the two halves (different phase or intensity), the dither matrix is responding to the LSB change — confirming scaler-side temporal/spatial dither.</p>
+<div style="display:flex; gap:0; border-radius:4px; overflow:hidden;">
+  <div class="test-area" id="t2left" style="border-radius:0; width:50%;"><span id="t2lval">127</span></div>
+  <div class="test-area" id="t2right" style="border-radius:0; width:50%;"><span id="t2rval">128</span></div>
+</div>
+<div class="controls">
+  <label>Base: <input type="range" id="t2range" min="0" max="254" value="127"></label>
+  <span class="mono" id="t2num">127 | 128</span>
+  <button class="btn" onclick="goFS('split')">Fullscreen</button>
+</div>
+
+<!-- Test 3: 1px stripe pattern -->
+<div class="section-title">3 &mdash; 1px Stripe Interference</div>
+<p class="section-note">Alternating 1px vertical stripes at two grey values. If the dither matrix has a 2px period, these stripes will beat with it, creating a moire. Change the values to find which grey range shows the worst interference. If it matches the corduroy range, that confirms the dither period.</p>
+<canvas class="stripe-area" id="t3canvas"></canvas>
+<div class="controls">
+  <label>Dark: <input type="number" id="t3dark" value="126" min="0" max="255" style="width:60px"></label>
+  <label>Light: <input type="number" id="t3light" value="130" min="0" max="255" style="width:60px"></label>
+  <label>Width: <select id="t3width"><option value="1" selected>1px</option><option value="2">2px</option><option value="4">4px</option></select></label>
+  <button class="btn sm" onclick="drawStripes()">Redraw</button>
+  <button class="btn" onclick="goFS('stripes')">Fullscreen</button>
+</div>
+
+<!-- Test 4: Slow gradient -->
+<div class="section-title">4 &mdash; Horizontal Gradient (8-bit steps)</div>
+<p class="section-note">A gradient spanning a narrow grey range. Each column is a single 8-bit value, with steps visible as vertical bands. Dither artifacts show as extra fine stripes superimposed on (or between) the natural steps. If the extra stripes appear only in certain value ranges, note which ones.</p>
+<canvas class="stripe-area" id="t4canvas" style="height:200px;"></canvas>
+<div class="controls">
+  <label>From: <input type="number" id="t4from" value="100" min="0" max="255" style="width:60px"></label>
+  <label>To: <input type="number" id="t4to" value="160" min="0" max="255" style="width:60px"></label>
+  <button class="btn sm" onclick="drawGradient()">Redraw</button>
+  <button class="btn" onclick="goFS('gradient')">Fullscreen</button>
+</div>
+
+<!-- Test 5: Temporal dither detect -->
+<div class="section-title">5 &mdash; Temporal Dither Detect</div>
+<p class="section-note">Displays a uniform grey. If the scaler uses temporal dithering, the stripe pattern changes every frame — a camera at a fast shutter speed (1/1000s or faster) will show different patterns in consecutive photos. Take 3 photos in quick succession and compare. Same pattern = spatial only. Different = temporal dither is active.</p>
+<div class="test-area" id="t5area" style="height:300px;"><span>Use a camera at 1/1000s+ shutter speed — take 3 photos and compare the stripe pattern</span></div>
+<div class="controls">
+  <label>Grey: <input type="range" id="t5range" min="0" max="255" value="140"></label>
+  <span class="mono" id="t5num">140</span>
+  <button class="btn" onclick="goFS('temporal')">Fullscreen</button>
+</div>
+
+<!-- Fullscreen overlay -->
+<div class="fs-overlay" id="fsOverlay">
+  <div class="exit-hint">Esc to exit &bull; arrow keys to adjust</div>
+  <div class="info" id="fsInfo"></div>
+  <canvas id="fsCanvas" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;"></canvas>
+</div>
+
+<script>
+const ov = document.getElementById('fsOverlay');
+const fsCanvas = document.getElementById('fsCanvas');
+const fsInfo = document.getElementById('fsInfo');
+let fsMode = null, fsVal = 128;
+
+function setGrey(el, v) { el.style.background = `rgb(${v},${v},${v})`; }
+
+// Test 1
+const t1area = document.getElementById('t1area');
+const t1range = document.getElementById('t1range');
+function updateT1() {
+  const v = +t1range.value;
+  setGrey(t1area, v);
+  document.getElementById('t1val').textContent = v;
+  document.getElementById('t1num').textContent = v;
+}
+t1range.addEventListener('input', updateT1);
+updateT1();
+
+// Test 2
+const t2range = document.getElementById('t2range');
+function updateT2() {
+  const v = +t2range.value;
+  setGrey(document.getElementById('t2left'), v);
+  setGrey(document.getElementById('t2right'), v + 1);
+  document.getElementById('t2lval').textContent = v;
+  document.getElementById('t2rval').textContent = v + 1;
+  document.getElementById('t2num').textContent = `${v} | ${v+1}`;
+}
+t2range.addEventListener('input', updateT2);
+updateT2();
+
+// Test 3
+function drawStripes(canvas, w) {
+  const c = canvas || document.getElementById('t3canvas');
+  const dark = +(document.getElementById('t3dark').value);
+  const light = +(document.getElementById('t3light').value);
+  const sw = +(document.getElementById('t3width').value);
+  c.width = w || c.clientWidth; c.height = c.clientHeight || 200;
+  const ctx = c.getContext('2d');
+  for (let x = 0; x < c.width; x++) {
+    const v = (Math.floor(x / sw) % 2 === 0) ? dark : light;
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 1, c.height);
+  }
+  return { dark, light, sw };
+}
+drawStripes();
+
+// Test 4
+function drawGradient(canvas, w) {
+  const c = canvas || document.getElementById('t4canvas');
+  const from = +(document.getElementById('t4from').value);
+  const to = +(document.getElementById('t4to').value);
+  c.width = w || c.clientWidth; c.height = c.clientHeight || 200;
+  const ctx = c.getContext('2d');
+  const range = to - from;
+  for (let x = 0; x < c.width; x++) {
+    const v = Math.round(from + (x / c.width) * range);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 1, c.height);
+  }
+  return { from, to };
+}
+drawGradient();
+
+// Test 5
+const t5area = document.getElementById('t5area');
+const t5range = document.getElementById('t5range');
+function updateT5() {
+  const v = +t5range.value;
+  setGrey(t5area, v);
+  document.getElementById('t5num').textContent = v;
+}
+t5range.addEventListener('input', updateT5);
+updateT5();
+
+// Fullscreen
+function goFS(mode) {
+  fsMode = mode;
+  ov.classList.add('active');
+  ov.classList.remove('settled');
+  setTimeout(() => ov.classList.add('settled'), 100);
+  fsCanvas.style.display = 'none';
+  ov.style.background = '';
+  renderFS();
+  try { document.documentElement.requestFullscreen(); } catch(e) {}
+}
+
+function renderFS() {
+  if (fsMode === 'uniform') {
+    fsVal = +t1range.value;
+    ov.style.background = `rgb(${fsVal},${fsVal},${fsVal})`;
+    fsInfo.textContent = `Grey: ${fsVal}`;
+  } else if (fsMode === 'split') {
+    fsVal = +t2range.value;
+    ov.style.background = `linear-gradient(to right, rgb(${fsVal},${fsVal},${fsVal}) 50%, rgb(${fsVal+1},${fsVal+1},${fsVal+1}) 50%)`;
+    fsInfo.textContent = `Left: ${fsVal}  Right: ${fsVal+1}`;
+  } else if (fsMode === 'stripes') {
+    fsCanvas.style.display = 'block';
+    fsCanvas.width = screen.width; fsCanvas.height = screen.height;
+    const p = drawStripes(fsCanvas, screen.width);
+    fsInfo.textContent = `Stripes: ${p.dark}/${p.light} @ ${p.sw}px`;
+  } else if (fsMode === 'gradient') {
+    fsCanvas.style.display = 'block';
+    fsCanvas.width = screen.width; fsCanvas.height = screen.height;
+    const p = drawGradient(fsCanvas, screen.width);
+    fsInfo.textContent = `Gradient: ${p.from} → ${p.to}`;
+  } else if (fsMode === 'temporal') {
+    fsVal = +t5range.value;
+    ov.style.background = `rgb(${fsVal},${fsVal},${fsVal})`;
+    fsInfo.textContent = `Grey: ${fsVal} — photograph with fast shutter`;
+  }
+}
+
+function exitFS() {
+  ov.classList.remove('active', 'settled');
+  fsMode = null;
+  try { document.exitFullscreen(); } catch(e) {}
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { exitFS(); return; }
+  if (!fsMode) return;
+  if (fsMode === 'uniform' || fsMode === 'temporal') {
+    const r = fsMode === 'uniform' ? t1range : t5range;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') r.value = Math.min(255, +r.value + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') r.value = Math.max(0, +r.value - 1);
+    else return;
+    r.dispatchEvent(new Event('input'));
+    renderFS();
+    ov.classList.remove('settled');
+    setTimeout(() => ov.classList.add('settled'), 100);
+  } else if (fsMode === 'split') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') t2range.value = Math.min(254, +t2range.value + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') t2range.value = Math.max(0, +t2range.value - 1);
+    else return;
+    updateT2();
+    renderFS();
+    ov.classList.remove('settled');
+    setTimeout(() => ov.classList.add('settled'), 100);
+  }
+});
+
+ov.addEventListener('click', exitFS);
+ov.addEventListener('mousemove', () => {
+  ov.classList.remove('settled');
+  setTimeout(() => ov.classList.add('settled'), 3000);
+});
+</script>
+</body>
+</html>
